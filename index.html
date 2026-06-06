@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم البوت السيادي</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        h1 { color: #4caf50; font-size: 24px; margin-bottom: 25px; }
+        .input-group {
+            margin-bottom: 15px;
+            text-align: right;
+        }
+        label { display: block; margin-bottom: 5px; color: #bbb; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 6px;
+            background-color: #252525;
+            color: #fff;
+            box-sizing: border-box;
+            text-align: left;
+        }
+        .status-box {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            background-color: #2a2a2a;
+            border-left: 5px solid #f44336;
+        }
+        .btn {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn:hover { background-color: #45a049; }
+        .btn-stop { background-color: #f44336; margin-top: 10px; }
+        .btn-stop:hover { background-color: #da190b; }
+        .ad-container { margin-bottom: 20px; padding: 10px; background: #252525; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="ad-container">
+    <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+        <iframe data-aa='2442107' src='//acceptable.a-ads.com/2442107/?size=Adaptive' style='border:0; padding:0; width:100%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+    </div>
+    </div>
+
+<div class="container">
+    <h1>التحكم بالبوت السيادي 🤖</h1>
+    
+    <div class="input-group">
+        <label for="serverIp">أدخل IP السيرفر (أو الرابط):</label>
+        <input type="text" id="serverIp" placeholder="e.g. play.server.com">
+    </div>
+
+    <div class="input-group">
+        <label for="serverPort">أدخل الـ Port (المنفذ):</label>
+        <input type="number" id="serverPort" value="25565" placeholder="25565">
+    </div>
+
+    <div class="input-group">
+        <label for="botName">اسم البوت:</label>
+        <input type="text" id="botName" placeholder="e.g. MOD0_Bot">
+    </div>
+
+    <div class="status-box" id="statusText">الحالة الحالية: متوقف عن العمل 🔴</div>
+
+    <button class="btn" onclick="startBot()">تشغيل البوت الفعلي 🚀</button>
+    <button class="btn btn-stop" onclick="stopBot()">إيقاف البوت 🛑</button>
+</div>
+
+<script>
+    let worker = null;
+
+    function startBot() {
+        const ip = document.getElementById('serverIp').value;
+        const port = document.getElementById('serverPort').value;
+        const name = document.getElementById('botName').value;
+
+        if(!ip || !name) {
+            alert('الرجاء إدخال الـ IP واسم البوت أولاً!');
+            return;
+        }
+
+        document.getElementById('statusText').innerText = `جاري الاتصال بـ ${ip}:${port}... 🔄`;
+        document.getElementById('statusText').style.borderLeftColor = "#ff9800";
+
+        // تشغيل الـ Worker وإرسال البيانات الحقيقية له
+        if (worker) worker.terminate();
+        worker = new Worker('worker.js');
+        
+        worker.postMessage({
+            command: "start",
+            ip: ip,
+            port: port,
+            name: name
+        });
+
+        worker.onmessage = function(e) {
+            if (e.data.type === "status") {
+                document.getElementById('statusText').innerText = e.data.message;
+                if (e.data.connected) {
+                    document.getElementById('statusText').style.borderLeftColor = "#4caf50";
+                }
+            }
+        };
+    }
+
+    function stopBot() {
+        if (worker) {
+            worker.postMessage({ command: "stop" });
+            worker.terminate();
+            worker = null;
+        }
+        document.getElementById('statusText').innerText = "الحالة الحالية: متوقف عن العمل 🔴";
+        document.getElementById('statusText').style.borderLeftColor = "#f44336";
+    }
+</script>
+
+</body>
+</html>
